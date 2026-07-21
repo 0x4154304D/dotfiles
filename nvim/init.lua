@@ -1,4 +1,14 @@
 -- ─── Bootstrap lazy.nvim ─────────────────────────────────────────────────────
+-- VSCode Neovim already provides the editor UI, language services, completion,
+-- formatting, and buffer/window management. Keep its embedded Neovim minimal
+-- so standalone UI plugins do not create conflicting buffers or key mappings.
+if vim.g.vscode then
+	vim.g.mapleader = " "
+	vim.g.maplocalleader = " "
+	vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>", { silent = true, desc = "Clear search highlight" })
+	return
+end
+
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
 	local lazyrepo = "https://github.com/folke/lazy.nvim.git"
