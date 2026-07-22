@@ -5,6 +5,9 @@
 if vim.g.vscode then
 	vim.g.mapleader = " "
 	vim.g.maplocalleader = " "
+	-- Route the unnamed register through VS Code's system clipboard provider.
+	vim.g.clipboard = vim.g.vscode_clipboard
+	vim.opt.clipboard = "unnamedplus"
 	vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>", { silent = true, desc = "Clear search highlight" })
 	return
 end
