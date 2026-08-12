@@ -2,24 +2,12 @@
 # Zim plugin manager
 # ---------------------
 
-ZIM_HOME=${ZDOTDIR:-${HOME}}/.zim
+ZIM_HOME=${ZIM_HOME:-${ZDOTDIR:-${HOME}}/.zim}
+ZIM_CONFIG_FILE=${ZIM_CONFIG_FILE:-${ZDOTDIR:-${HOME}}/.zimrc}
 
-# Bootstrap: install Zim and link zimrc if missing.
-if [[ ! -d $ZIM_HOME ]]; then
-  curl -fsSL https://raw.githubusercontent.com/zimfw/install/master/install.zsh | zsh
-  rm -f ~/.zimrc
-  ln -s ~/.dotfiles/zsh/zimrc ~/.zimrc
-fi
-
-# Download zimfw plugin manager if missing.
-if [[ ! -e ${ZIM_HOME}/zimfw.zsh ]]; then
-  if (( ${+commands[curl]} )); then
-    curl -fsSL --create-dirs -o ${ZIM_HOME}/zimfw.zsh \
-        https://github.com/zimfw/zimfw/releases/latest/download/zimfw.zsh
-  else
-    mkdir -p ${ZIM_HOME} && wget -nv -O ${ZIM_HOME}/zimfw.zsh \
-        https://github.com/zimfw/zimfw/releases/latest/download/zimfw.zsh
-  fi
+if [[ ! -r $ZIM_HOME/init.zsh ]]; then
+  [[ -o interactive ]] && print -u2 "Zim is not initialized; run ${DOTFILES_ROOT:-$HOME/.dotfiles}/bootstrap.sh --zim"
+  return
 fi
 
 # --------------------
@@ -45,7 +33,7 @@ zstyle ':zim:termtitle' format '%1~'
 
 ZSH_AUTOSUGGEST_MANUAL_REBIND=1
 ZSH_AUTOSUGGEST_STRATEGY=(history completion)
-ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
+ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=100
 #ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=242'
 
 #
@@ -57,35 +45,25 @@ ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets)
 #ZSH_HIGHLIGHT_STYLES[comment]='fg=242'
 
 #
-# duration-info
-#
-
-zstyle ':zim:duration-info' threshold 2
-
-#
 # completion
 #
 
-zstyle ':completion:*' menu select
+zstyle ':completion:*' menu no
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
 zstyle ':completion:*' use-cache on
-zstyle ':completion:*' cache-path "$HOME/.zcompcache"
+zstyle ':completion::complete:*' cache-path "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompcache"
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
-
-#
-# prompt-pwd
-#
-
-zstyle ':zim:prompt-pwd' tail-count 2
+zstyle ':completion:*:descriptions' format '[%d]'
+zstyle ':completion:*:git-checkout:*' sort false
 
 # ------------------
 # Initialize modules
 # ------------------
 
-if [[ ! ${ZIM_HOME}/init.zsh -nt ${ZIM_CONFIG_FILE:-${ZDOTDIR:-${HOME}}/.zimrc} ]]; then
-  source ${ZIM_HOME}/zimfw.zsh init
+if [[ ! $ZIM_HOME/init.zsh -nt $ZIM_CONFIG_FILE ]]; then
+  [[ -o interactive ]] && print -u2 "Zim configuration changed; run 'zimfw install'"
 fi
-source ${ZIM_HOME}/init.zsh
+source "$ZIM_HOME/init.zsh"
 
 # ------------------------------
 # Post-init module configuration
@@ -98,3 +76,4 @@ source ${ZIM_HOME}/init.zsh
 zstyle ':fzf-tab:*' switch-group '<' '>'
 zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls -1 --color=always $realpath'
 zstyle ':fzf-tab:*' fzf-flags --height=50%
+[[ -n $TMUX ]] && zstyle ':fzf-tab:*' fzf-command ftb-tmux-popup

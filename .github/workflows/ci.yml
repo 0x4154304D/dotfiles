@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install validation tools
+        run: sudo apt-get update && sudo apt-get install -y lua5.4 shellcheck zsh
+
+      - name: Check shell files
+        run: |
+          sh -n bootstrap.sh
+          zsh -n zsh/.zshrc zsh/*.zsh
+          bash -n iterm2/*.sh
+          shellcheck bootstrap.sh iterm2/*.sh
+
+      - name: Check Lua syntax
+        run: luac -p nvim/init.lua nvim/lua/config/*.lua nvim/lua/plugins/*.lua nvim/lsp/*.lua yazi/init.lua
+
+      - name: Check bootstrap idempotency
+        run: |
+          DOTFILES_TARGET_HOME="$RUNNER_TEMP/dotfiles-home" ./bootstrap.sh
+          DOTFILES_TARGET_HOME="$RUNNER_TEMP/dotfiles-home" ./bootstrap.sh
+
+      - name: Check whitespace
+        run: git diff --check

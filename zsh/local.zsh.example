@@ -1,0 +1,16 @@
+# Copy this file to local.zsh for machine-specific settings.
+# local.zsh is ignored by Git and sourced after the shared Zsh configuration.
+
+# External storage
+# export VAGRANT_HOME="/Volumes/External/vagrant_boxes"
+# export LIMA_HOME="/Volumes/External/lima/config"
+
+# Alternative installation locations
+# export CONDA_HOME="$HOME/miniconda3"
+# export MAVEN_HOME="/opt/maven"
+# export NODE_HOME="/opt/node"
+
+# Optional mainland China mirrors
+# export HOMEBREW_BREW_GIT_REMOTE="https://mirrors.ustc.edu.cn/brew.git"
+# export HOMEBREW_BOTTLE_DOMAIN="https://mirrors.ustc.edu.cn/homebrew-bottles"
+# export HOMEBREW_API_DOMAIN="https://mirrors.ustc.edu.cn/homebrew-bottles/api"

@@ -101,12 +101,7 @@ return {
 					end
 				end, { buffer = buf, desc = "Goto type definition" })
 				vim.keymap.set("n", "gO", builtin.lsp_document_symbols, { buffer = buf, desc = "Document symbols" })
-				vim.keymap.set(
-					"n",
-					"gW",
-					builtin.lsp_dynamic_workspace_symbols,
-					{ buffer = buf, desc = "Workspace symbols" }
-				)
+				vim.keymap.set("n", "gW", builtin.lsp_dynamic_workspace_symbols, { buffer = buf, desc = "Workspace symbols" })
 			end,
 		})
 	end,

@@ -1,5 +1,18 @@
 # You may need to manually set your language environment
 export LANG=en_US.UTF-8
+
+# Keep PATH entries ordered and unique when this file is sourced repeatedly.
+typeset -U path PATH
+path=(
+  "$HOME/.local/bin"
+  "$HOME/.cargo/bin"
+  /opt/homebrew/bin
+  /opt/homebrew/opt/llvm/bin
+  /opt/maven/bin
+  /opt/node/bin
+  $path
+)
+
 # Preferred editor for local and remote sessions
 if [[ -n $SSH_CONNECTION ]]; then
   export EDITOR='vi'
@@ -9,48 +22,42 @@ else
   export VISUAL='nvim'
 fi
 # set fzf default command
-export FZF_DEFAULT_COMMAND='rg --files'
-# llvm
-export PATH=$PATH:/opt/homebrew/opt/llvm/bin
-# brew
-export PATH=$PATH:/opt/homebrew/bin
-# vagrant
-export VAGRANT_HOME="/Volumes/GLOWAY/vagrant_boxes"
+if (( ${+commands[rg]} )); then
+  export FZF_DEFAULT_COMMAND='rg --files'
+fi
 # Maven
-MAVEN_HOME=/opt/maven
-export PATH=$PATH:$MAVEN_HOME/bin
+export MAVEN_HOME=/opt/maven
 # Nodejs
-NODE_HOME=/opt/node
-export PATH=$PATH:$NODE_HOME/bin
+export NODE_HOME=/opt/node
 # Rust
 export RUSTUP_DIST_SERVER="https://rsproxy.cn"
 export RUSTUP_UPDATE_ROOT="https://rsproxy.cn/rustup"
-. "$HOME/.cargo/env"
 # GnuPG pinentry
-export GPG_TTY=$(tty)
-# lima
-export LIMA_HOME=/Volumes/GLOWAY/lima/config
-# Homebrew
-export HOMEBREW_BREW_GIT_REMOTE="https://mirrors.ustc.edu.cn/brew.git"
-# Homebrew Bottles
-export HOMEBREW_BOTTLE_DOMAIN="https://mirrors.ustc.edu.cn/homebrew-bottles"
-export HOMEBREW_API_DOMAIN="https://mirrors.ustc.edu.cn/homebrew-bottles/api"
+if [[ -n $TTY ]]; then
+  export GPG_TTY=$TTY
+fi
 # Added by OrbStack: command-line tools and integration
 # This won't be added again if you remove it.
 source ~/.orbstack/shell/init.zsh 2>/dev/null || :
-# >>> conda initialize >>>
-# !! Contents within this block are managed by 'conda init' !!
-__conda_setup="$('/Users/at0m/miniconda3/bin/conda' 'shell.zsh' 'hook' 2>/dev/null)"
-if [ $? -eq 0 ]; then
-  eval "$__conda_setup"
-else
-  if [ -f "/Users/at0m/miniconda3/etc/profile.d/conda.sh" ]; then
-    . "/Users/at0m/miniconda3/etc/profile.d/conda.sh"
-  else
-    export PATH="/Users/at0m/miniconda3/bin:$PATH"
+
+# Load Conda's relatively expensive shell hook only when Conda is first used.
+export CONDA_HOME="${CONDA_HOME:-$HOME/miniconda3}"
+conda() {
+  local conda_exe="$CONDA_HOME/bin/conda"
+  local conda_hook
+
+  if [[ ! -x $conda_exe ]]; then
+    print -u2 "conda: executable not found at $conda_exe"
+    return 127
   fi
-fi
-unset __conda_setup
-# <<< conda initialize <<<
-# local.bin(include cursur agent)
-export PATH="$HOME/.local/bin:$PATH"
+
+  conda_hook="$($conda_exe shell.zsh hook 2>/dev/null)" || {
+    print -u2 "conda: failed to initialize the Zsh hook"
+    return 1
+  }
+
+  unfunction conda
+  eval "$conda_hook"
+  unset conda_hook
+  conda "$@"
+}

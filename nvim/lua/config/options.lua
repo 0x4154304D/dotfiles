@@ -1,10 +1,10 @@
 -- ─── PATH (for LSP/servers and CLI tools) ────────────────────────────────────
 vim.env.PATH = table.concat({
-  vim.fn.expand("~/go/bin"),
-  vim.fn.expand("~/.local/bin"),
-  vim.fn.expand("~/.cargo/bin"),
-  "/opt/homebrew/bin",
-  vim.env.PATH,
+	vim.fn.expand("~/go/bin"),
+	vim.fn.expand("~/.local/bin"),
+	vim.fn.expand("~/.cargo/bin"),
+	"/opt/homebrew/bin",
+	vim.env.PATH,
 }, ":")
 
 -- ─── Appearance ─────────────────────────────────────────────────────────────
@@ -27,7 +27,7 @@ vim.o.tabstop = 4
 
 -- ─── Clipboard ─────────────────────────────────────────────────────────────
 vim.schedule(function()
-  vim.o.clipboard = "unnamedplus"
+	vim.o.clipboard = "unnamedplus"
 end)
 
 -- ─── Undo & search ─────────────────────────────────────────────────────────
@@ -56,9 +56,9 @@ vim.o.confirm = true
 -- vim.cmd.colorscheme(vim.g.colors_name or "default")
 
 vim.api.nvim_create_autocmd("TextYankPost", {
-  desc = "Highlight when yanking (copying) text",
-  group = vim.api.nvim_create_augroup("kickstart-highlight-yank", { clear = true }),
-  callback = function()
-    vim.hl.on_yank()
-  end,
+	desc = "Highlight when yanking (copying) text",
+	group = vim.api.nvim_create_augroup("kickstart-highlight-yank", { clear = true }),
+	callback = function()
+		vim.hl.on_yank()
+	end,
 })

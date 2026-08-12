@@ -35,8 +35,8 @@ return {
 			lua = { "stylua" },
 			python = { "ruff_format", "ruff_organize_imports" },
 			sh = { "shfmt" },
-			markdown = { "prettier" },
-			yaml = { "prettier" },
+			markdown = { "prettierd", "prettier", stop_after_first = true },
+			yaml = { "prettierd", "prettier", stop_after_first = true },
 			-- 多 formatter 只跑第一个可用的：javascript = { "prettierd", "prettier", stop_after_first = true },
 		},
 		format_on_save = function(bufnr)
