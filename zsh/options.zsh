@@ -1,7 +1,9 @@
 bindkey -v
 
 # fzf key bindings: Ctrl-R (history search), Ctrl-T (file search), Alt-C (cd)
-source <(fzf --zsh)
+if [[ -t 0 ]] && (( $+commands[fzf] )); then
+  source <(fzf --zsh)
+fi
 
 # Remove path separator from WORDCHARS.
 WORDCHARS=${WORDCHARS//[\/]}
